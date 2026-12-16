@@ -125,7 +125,7 @@ ruby 06_sea_battle.rb
 ```bash
 ruby 09_orders.rb
 ```
-- Замовлення: `id`, `customer`, `amount`, `status` (`paid`/`pending`/`cancelled`), `category` (`books`/`electronics`/`clothing`); `Orders.build` перевіряє поля і заморожує запис.
+- Замовлення: `id`, `customer`, `amount`, `status` (`paid`/`pending`/`cancelled`), `category` (`books`/`electronics`/`clothing`); `Orders.build` перевіряє поля і заморожує запис. Гроші — **цілі копійки** (Integer, без Float), як на лекції 16.11; знижка округлюється до копійки через `Rational`.
 - `filter_orders(orders) { |order| ... }` — умова фільтрації передається **блоком**.
 - Знижки — три **Lambda** (`OVER_1000` 10 %, `BOOKS` 5 %, `ELECTRONICS` 15 %), створені фабрикою-**замиканням** `discount_rule(percent) { |order| ... }`.
 - `apply_discount(order, rule)` повертає **нову копію** замовлення (`amount`, `discount_percent`), оригінал не змінюється; `best_discount` обирає найвигідніше правило.
