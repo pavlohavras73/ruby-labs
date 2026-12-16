@@ -19,6 +19,9 @@ ruby-labs/
 ├── 05_sudoku.rb              # Завдання 5: Гра «Судоку 4×4» з підказками та скасуванням
 ├── 06_sea_battle.rb          # Завдання 6: Гра «Морський бій» (точка входу)
 ├── sea_battle/               # Модулі гри «Морський бій» (класи поля, кораблів, гри, меню…)
+├── 09_orders.rb              # Завдання 9: Обробка замовлень (Block, Proc, Lambda, знижки, статистика)
+├── 10_user_validation.rb     # Завдання 10: Універсальна валідація користувачів (замикання, умовні правила)
+├── 11_event_bus.rb           # Завдання 11: EventBus (підписки, middleware, фільтри, помилки, rate limiter)
 ├── test/                     # Набір модульних тестів (Minitest)
 │   ├── all_tests.rb          # Запуск усіх тестів однією командою
 │   ├── test_01_word_stats.rb
@@ -26,7 +29,10 @@ ruby-labs/
 │   ├── test_03_rock_paper_scissors.rb
 │   ├── test_04_raisin_cake.rb
 │   ├── test_05_sudoku.rb
-│   └── test_06_sea_battle.rb
+│   ├── test_06_sea_battle.rb
+│   ├── test_09_orders.rb
+│   ├── test_10_user_validation.rb
+│   └── test_11_event_bus.rb
 └── README.md                 # Документація та інструкція із запуску
 ```
 
@@ -115,6 +121,38 @@ ruby 06_sea_battle.rb
 | `sea_battle/game.rb` | клас `Game`: партія, ходи, `rescue` помилок введення |
 | `sea_battle/menu.rb` | клас `Menu`: головне меню |
 
+### 9. Обробка замовлень (`09_orders.rb`)
+```bash
+ruby 09_orders.rb
+```
+- Замовлення: `id`, `customer`, `amount`, `status` (`paid`/`pending`/`cancelled`), `category` (`books`/`electronics`/`clothing`); `Orders.build` перевіряє поля і заморожує запис.
+- `filter_orders(orders) { |order| ... }` — умова фільтрації передається **блоком**.
+- Знижки — три **Lambda** (`OVER_1000` 10 %, `BOOKS` 5 %, `ELECTRONICS` 15 %), створені фабрикою-**замиканням** `discount_rule(percent) { |order| ... }`.
+- `apply_discount(order, rule)` повертає **нову копію** замовлення (`amount`, `discount_percent`), оригінал не змінюється; `best_discount` обирає найвигідніше правило.
+- `process_orders(orders, operation)` приймає **Proc** (`Orders::DESCRIBE` — опис рядком).
+- `statistics(orders)` — кількість усіх і оплачених, сума та середня вартість оплачених (`select` → `map` → `reduce`).
+
+### 10. Валідація користувачів (`10_user_validation.rb`)
+```bash
+ruby 10_user_validation.rb
+```
+- Правило — **Lambda**, що повертає текст помилки або `nil`: `NAME` (3–30 символів), `AGE` (ціле 18–100), `EMAIL`, пароль = три правила (довжина ≥ 8, цифра, велика літера).
+- `validate(value, rules)` перевіряє **всі** правила (не зупиняється на першій помилці) і повертає масив повідомлень.
+- `create_min_length_validator(length)` — **замикання**, що зберігає `length`.
+- `validate_user(user, validators)` повертає Hash `{ поле => [помилки] }`; значенням у `validators` може бути масив правил або Lambda від усього користувача — так зроблена **умовна валідація**: молодше 21 року `parent_email` обов'язковий.
+- `process_users(users) { |user| ... }` передає кожного користувача в **блок**; звіт друкує **Proc** `PRINT_REPORT` (`process_users(users, &PRINT_REPORT)`).
+
+### 11. EventBus (`11_event_bus.rb`)
+```bash
+ruby 11_event_bus.rb
+```
+- `subscribe(event) { |payload| ... }` → унікальний ID; `publish(event, payload)` викликає обробників у порядку реєстрації; `unsubscribe(event, id)`.
+- `use(middleware)` — Proc/Lambda `(payload, next_handler)`: може змінити дані, передати далі або зупинити обробку; порядок `use` зберігається.
+- `add_filter(event, predicate)` — Lambda; якщо хоч один фільтр повернув `false`, подія відхиляється. `EventBus::ANY_EVENT` — фільтр для всіх подій.
+- `on_error { |event, error, subscriber_id| ... }` — помилка одного підписника не зупиняє інших.
+- `EventBus.create_rate_limiter(limit)` — Lambda із внутрішнім лічильником (**замикання**): не більше `limit` публікацій.
+- `stats` — опубліковані події, успішні виклики, помилки, відхилені, розподіл за подіями; рахується методами **Enumerable** журналу `EventLog` (`include Enumerable`). Глобальних змінних немає.
+
 ---
 
 ## Запуск тестів (Minitest)
@@ -134,4 +172,7 @@ ruby -w test/test_03_rock_paper_scissors.rb
 ruby -w test/test_04_raisin_cake.rb
 ruby -w test/test_05_sudoku.rb
 ruby -w test/test_06_sea_battle.rb
+ruby -w test/test_09_orders.rb
+ruby -w test/test_10_user_validation.rb
+ruby -w test/test_11_event_bus.rb
 ```
