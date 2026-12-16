@@ -1,0 +1,7 @@
+[
+  { "id": 1, "date": "2026-11-02", "amount_in_kopecks": 12550, "category": "food", "description": "Продукти на тиждень" },
+  { "id": 2, "date": "2026-11-03", "amount_in_kopecks": 800, "category": "transport", "description": "Проїзд у метро" },
+  { "id": 3, "date": "2026-11-03", "amount_in_kopecks": 45000, "category": "study", "description": "Підручник з Ruby" },
+  { "id": 4, "date": "2026-11-15", "amount_in_kopecks": 25000, "category": "entertainment", "description": "Кіно з друзями" },
+  { "id": 5, "date": "2026-12-01", "amount_in_kopecks": 9990, "category": "food", "description": "Кава і булочка" }
+]

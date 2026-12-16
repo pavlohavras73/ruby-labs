@@ -1,0 +1,4 @@
+[
+  { "date": "2026-12-05", "amount_in_kopecks": 3200, "category": "transport", "description": "Таксі" },
+  { "id": 1, "date": "2026-12-06", "amount_in_kopecks": 15000, "category": "other", "description": "Подарунок" }
+]
