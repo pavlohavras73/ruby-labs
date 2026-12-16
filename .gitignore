@@ -1,3 +1,6 @@
 *.swp
 *~
 .DS_Store
+# згенеровані файли
+08_grades/data/report.txt
+*.tmp
